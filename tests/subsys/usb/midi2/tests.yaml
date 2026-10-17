@@ -1,0 +1,14 @@
+common:
+  tags:
+    - usb
+    - midi2
+  platform_allow:
+    - native_sim/native
+    - native_sim/native/64
+  integration_platforms:
+    - native_sim/native
+tests:
+  usb.midi2: {}
+  usb.midi2.full_speed:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE="full_speed.overlay"
