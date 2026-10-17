@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config USBH_MIDI2_CLASS
+	bool "USB host MIDI 2.0 class implementation [EXPERIMENTAL]"
+	select EXPERIMENTAL
+	help
+	  USB host MIDI 2.0 class implementation. Only devices that provide
+	  the USB MIDI 2.0 alternate setting of the MIDI Streaming interface
+	  are supported.
+
+if USBH_MIDI2_CLASS
+
+config USBH_MIDI2_TX_QUEUE_SIZE
+	int "USB host MIDI 2.0 transmit queue size"
+	default 128
+	range 16 4096
+	help
+	  Size in bytes of the per instance queue holding Universal MIDI
+	  Packets waiting to be sent to the device.
+
+module = USBH_MIDI2
+module-str = usbh-midi2
+default-count = 1
+source "subsys/logging/Kconfig.template.log_config"
+source "subsys/usb/common/Kconfig.template.instances_count"
+
+endif
