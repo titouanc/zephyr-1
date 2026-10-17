@@ -13,6 +13,7 @@
 #include <zephyr/usb/usbd.h>
 
 #include "usbd_uac2_macros.h"
+#include "../../common/midi.h"
 
 #include <zephyr/logging/log.h>
 LOG_MODULE_REGISTER(usbd_midi2, CONFIG_USBD_MIDI2_LOG_LEVEL);
@@ -24,85 +25,6 @@ UDC_BUF_POOL_DEFINE(usbd_midi_buf_pool, DT_NUM_INST_STATUS_OKAY(DT_DRV_COMPAT) *
 		    sizeof(struct udc_buf_info), NULL);
 
 #define MIDI_QUEUE_SIZE 64
-
-/* midi20 A.1 MS Class-Specific Interface Descriptor Types */
-#define CS_GR_TRM_BLOCK	0x26
-/* midi20 A.1 MS Class-Specific Interface Descriptor Subtypes */
-#define MS_HEADER	0x01
-
-/* midi20 A.2 MS Class-Specific Endpoint Descriptor Subtypes */
-#define MS_GENERAL	0x01
-#define MS_GENERAL_2_0	0x02
-
-/* midi20 A.3 MS Class-Specific Group Terminal Block Descriptor Subtypes */
-#define GR_TRM_BLOCK_HEADER	0x01
-#define GR_TRM_BLOCK		0x02
-
-/* midi20 A.6 Group Terminal Block Type */
-#define GR_TRM_BIDIRECTIONAL	0x00
-#define GR_TRM_INPUT_ONLY	0x01
-#define GR_TRM_OUTPUT_ONLY	0x02
-
-/* midi20 A.7 Group Terminal Default MIDI Protocol */
-#define USE_MIDI_CI			0x00
-#define MIDI_1_0_UP_TO_64_BITS		0x01
-#define MIDI_1_0_UP_TO_64_BITS_JRTS	0x02
-#define MIDI_1_0_UP_TO_128_BITS		0x03
-#define MIDI_1_0_UP_TO_128_BITS_JRTS	0x04
-#define MIDI_2_0			0x11
-#define MIDI_2_0_JRTS			0x12
-
-/* midi20: B.2.2 Class-specific AC Interface Descriptor */
-struct usb_midi_cs_ac_header_descriptor {
-	uint8_t bLength;
-	uint8_t bDescriptorType;
-	uint8_t bDescriptorSubtype;
-	uint16_t bcdADC;
-	uint16_t wTotalLength;
-	uint8_t bInCollection;
-	uint8_t baInterfaceNr1;
-} __packed;
-
-/* midi20 5.2.2.1 Class-Specific MS Interface Header Descriptor */
-struct usb_midi_header_descriptor {
-	uint8_t bLength;
-	uint8_t bDescriptorType;
-	uint8_t bDescriptorSubtype;
-	uint16_t bcdMSC;
-	uint16_t wTotalLength;
-} __packed;
-
-/* midi20 5.3.2 Class-Specific MIDI Streaming Data Endpoint Descriptor */
-struct usb_midi_cs_endpoint_descriptor {
-	uint8_t bLength;
-	uint8_t bDescriptorType;
-	uint8_t bDescriptorSubtype;
-	uint8_t bNumGrpTrmBlock;
-	uint8_t baAssoGrpTrmBlkID[16];
-} __packed;
-
-/* midi20 5.4.1 Class Specific Group Terminal Block Header Descriptor */
-struct usb_midi_grptrm_header_descriptor {
-	uint8_t bLength;
-	uint8_t bDescriptorType;
-	uint8_t bDescriptorSubtype;
-	uint16_t wTotalLength;
-} __packed;
-
-/* midi20 5.4.2.1 Group Terminal Block Descriptor */
-struct usb_midi_grptrm_block_descriptor {
-	uint8_t bLength;
-	uint8_t bDescriptorType;
-	uint8_t bDescriptorSubtype;
-	uint8_t bGrpTrmBlkID;
-	uint8_t bGrpTrmBlkType;
-	uint8_t nGroupTrm;
-	uint8_t nNumGroupTrm;
-	uint8_t iBlockItem;
-	uint8_t bMIDIProtocol;
-	uint16_t wMaxInputBandwidth;
-	uint16_t wMaxOutputBandwidth;
-} __packed;
 
 struct usbd_midi_descriptors {
 	struct usb_association_descriptor iad;
