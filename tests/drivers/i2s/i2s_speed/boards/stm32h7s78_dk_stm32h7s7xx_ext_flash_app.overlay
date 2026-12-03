@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2026 Titouan Christophe
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Full duplex on I2S2, transmits and receives with I2S_DIR_BOTH. Wiring:
+ *   I2S2_SDO (PC3 / Arduino A2) -> I2S2_SDI (PC2 / Arduino A1)
+ */
+/ {
+	aliases {
+		i2s-node0 = &i2s2;
+	};
+};
+
+&i2s2 {
+	pinctrl-0 = <&i2s2_ws_pa11 &i2s2_ck_pa9 &i2s2_sdi_pc2 &i2s2_sdo_pc3>;
+	pinctrl-names = "default";
+	status = "okay";
+};
