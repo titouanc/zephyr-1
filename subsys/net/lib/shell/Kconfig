@@ -254,6 +254,11 @@ config NET_SHELL_STUN_SUPPORTED
 	default y
 	depends on NET_SHELL_SHOW_DISABLED_COMMANDS || STUN_SHELL
 
+config NET_SHELL_MIDI2_SUPPORTED
+	bool "Network MIDI2.0 utilities"
+	default y
+	depends on NET_SHELL_SHOW_DISABLED_COMMANDS || NETMIDI2_HOST
+
 config NET_SHELL_DYN_CMD_COMPLETION
 	bool "Network shell dynamic command completion"
 	default y
