@@ -38,6 +38,14 @@
  */
 #define NETMIDI2_NONCE_SIZE  16
 
+#define NETMIDI2_EP_DEFINE_BASE(_var_name, _ep_name, _piid, _port, ...) \
+	static STRUCT_SECTION_ITERABLE(netmidi2_ep, _var_name) = { \
+		.name = (_ep_name), \
+		.piid = (_piid), \
+		.addr4.sin_port = (_port), \
+		##__VA_ARGS__ \
+	}
+
 /**
  * @brief      Statically declare a Network (UDP) MIDI 2.0 endpoint host
  * @param      _var_name  The name of the variable holding the server data
@@ -47,12 +55,8 @@
  * @param      _port      The UDP port to listen to, or 0 for automatic assignment
  */
 #define NETMIDI2_EP_DEFINE(_var_name, _ep_name, _piid, _port) \
-	STRUCT_SECTION_ITERABLE(netmidi2_ep, _var_name) = { \
-		.name = (_ep_name), \
-		.piid = (_piid), \
-		.addr4.sin_port = (_port), \
-		.auth_type = NETMIDI2_AUTH_NONE, \
-	}
+	NETMIDI2_EP_DEFINE_BASE(_var_name, _ep_name, _piid, _port, \
+				.auth_type = NETMIDI2_AUTH_NONE)
 
 /**
  * @brief      Statically declare a Network (UDP) MIDI 2.0 endpoint host,
@@ -65,13 +69,9 @@
  * @param      _secret    The shared secret key clients must provide to connect
  */
 #define NETMIDI2_EP_DEFINE_WITH_AUTH(_var_name, _ep_name, _piid, _port, _secret) \
-	STRUCT_SECTION_ITERABLE(netmidi2_ep, _var_name) = { \
-		.name = (_ep_name), \
-		.piid = (_piid), \
-		.addr4.sin_port = (_port), \
-		.auth_type = NETMIDI2_AUTH_SHARED_SECRET, \
-		.shared_auth_secret = (_secret), \
-	}
+	NETMIDI2_EP_DEFINE_BASE(_var_name, _ep_name, _piid, _port, \
+				.auth_type = NETMIDI2_AUTH_SHARED_SECRET, \
+				.shared_auth_secret = (_secret))
 
 /**
  * @brief      Statically declare a Network (UDP) MIDI 2.0 endpoint host,
@@ -95,13 +95,9 @@
 		.n_users = ARRAY_SIZE(((struct netmidi2_user []) { __VA_ARGS__ })), \
 		.users = { __VA_ARGS__ }, \
 	}; \
-	STRUCT_SECTION_ITERABLE(netmidi2_ep, _var_name) = { \
-		.name = (_ep_name), \
-		.piid = (_piid), \
-		.addr4.sin_port = (_port), \
-		.auth_type = NETMIDI2_AUTH_USER_PASSWORD, \
-		.userlist = &users_of_##_var_name, \
-	}
+	NETMIDI2_EP_DEFINE_BASE(_var_name, _ep_name, _piid, _port, \
+				(.auth_type = NETMIDI2_AUTH_USER_PASSWORD, \
+				 .userlist = &users_of_##_var_name))
 
 struct netmidi2_ep;
 
